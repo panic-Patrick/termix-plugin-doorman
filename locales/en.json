@@ -1,0 +1,834 @@
+{
+  "plugin": {
+    "name": "Doorman",
+    "description": "Who knocks on your servers: failed logins, scans and honeypots on a live globe, open ports and updates per host, and one click blocking."
+  },
+  "tab": {
+    "title": "Doorman",
+    "credit": "by {{name}}",
+    "legal": "Doorman © {{year}} {{name}}, {{url}}. Free software under the GNU GPL version 3 with additional terms, without any warranty. The license and its terms come with the plugin in LICENSE and NOTICE.",
+    "allHosts": "All hosts",
+    "host": "Host",
+    "range": {
+      "1h": "1 hour",
+      "24h": "24 hours",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "categories": {
+      "label": "Source",
+      "all": "All sources",
+      "ssh": "SSH",
+      "web": "Web",
+      "mail": "Mail",
+      "app": "Web apps",
+      "firewall": "Firewall",
+      "custom": "Own sources",
+      "trap": "Traps"
+    },
+    "view": {
+      "globe": "Globe",
+      "map": "Map",
+      "list": "List"
+    },
+    "spin": {
+      "stop": "Stop rotation",
+      "start": "Rotate"
+    },
+    "collect": "Read logs now",
+    "collecting": "Reading logs…",
+    "collected": "Read {{count}} new attempts",
+    "collectFailed": "Could not read {{host}}: {{error}}",
+    "error": "Could not load the attempts.",
+    "empty": {
+      "title": "No host is watched yet",
+      "hint": "Open a host in the host editor, go to Doorman and turn on Watch this host. The first round reads the last 24 hours."
+    },
+    "noAttempts": "No attempts in this time range.",
+    "stats": {
+      "attempts": "Attempts",
+      "ips": "Addresses",
+      "countries": "Countries",
+      "banned": "Blocked"
+    },
+    "globe": {
+      "label": "Globe with countries colored by attempts and arcs to your hosts",
+      "hint": "Drag to turn, scroll to zoom",
+      "unknownLocation_one": "{{count}} host has no known location. Set its country in the host editor.",
+      "unknownLocation_other": "{{count}} hosts have no known location. Set their country in the host editor.",
+      "mapLabel": "World map with countries colored by attempts and arcs to your hosts",
+      "mapHint": "Drag to move, scroll to zoom",
+      "legend": "Attempts per country"
+    },
+    "sections": {
+      "timeline": "Over time",
+      "countries": "Top countries",
+      "users": "User names tried",
+      "paths": "Paths scanned",
+      "ips": "Top addresses",
+      "recent": "Latest attempts",
+      "logins": "Successful SSH logins",
+      "hosts": "Hosts",
+      "bans": "Blocked addresses",
+      "ports": "Ports scanned",
+      "sources": "By source",
+      "heatmap": "When attacks come",
+      "providers": "Top networks (AS)"
+    },
+    "kinds": {
+      "password": "Wrong password",
+      "invalid": "Unknown user",
+      "preauth": "Gave up",
+      "probe": "SSH scan",
+      "http": "Web scan",
+      "mail": "Mail login",
+      "app": "App login",
+      "firewall": "Port scan",
+      "custom": "Own source",
+      "login": "Login",
+      "tarpit": "Caught in the tarpit",
+      "honeypot": "Honeypot login",
+      "command": "Command in the honeypot"
+    },
+    "ban": "Block",
+    "unban": "Unblock",
+    "banned": "Blocked",
+    "banTitle": "Block {{ip}} on {{host}}?",
+    "banDescription": "Every packet from this address is dropped on the host, with ufw when it is active, else iptables. Ports Docker publishes are covered too. You can unblock it here any time.",
+    "unbanTitle": "Unblock {{ip}} on {{host}}?",
+    "banDone": "Blocked {{ip}} on {{host}}",
+    "unbanDone": "Unblocked {{ip}} on {{host}}",
+    "banFailed": "Could not block {{ip}}: {{error}}",
+    "unbanFailed": "Could not unblock {{ip}}: {{error}}",
+    "pending": "Waiting for approval to change the block on {{ip}} on {{host}}",
+    "pickHost": "Block on which host?",
+    "lastRead": "Read {{time}}",
+    "neverRead": "Not read yet",
+    "warnings": {
+      "journal-permission": "The login user can't read the journal. Turn on Use sudo or add the user to the systemd-journal group.",
+      "no-ssh-log": "Found neither the journal nor auth.log.",
+      "truncated": "More lines came than fit in one round; the oldest were skipped.",
+      "busy": "Already reading this host.",
+      "custom-invalid": "Could not read these lines of Your own sources: {{lines}}"
+    },
+    "unknownCountry": "Unknown",
+    "attempts_one": "{{n}} attempt",
+    "attempts_other": "{{n}} attempts",
+    "hostsTried_one": "{{count}} host",
+    "hostsTried_other": "{{count}} hosts",
+    "ago": {
+      "now": "just now",
+      "minutes": "{{count}} min ago",
+      "hours": "{{count}} h ago",
+      "days": "{{count}} d ago"
+    },
+    "live": {
+      "button": "Live",
+      "title": "Show attempts the moment the hosts log them",
+      "connecting": "Connecting…",
+      "rate": "{{n}}/min",
+      "hosts_one": "{{count}} host live",
+      "hosts_other": "{{count}} hosts live",
+      "waiting": "Waiting for the next attempt…",
+      "retrying": "{{host}}: reconnecting ({{error}})",
+      "hostError": "{{host}}: live stopped ({{error}})",
+      "skipped_one": "Live follows at most {{max}} hosts; {{count}} more is read every few minutes.",
+      "skipped_other": "Live follows at most {{max}} hosts; {{count}} more are read every few minutes.",
+      "unavailable": "Live is not available here.",
+      "noHosts": "No watched host to follow.",
+      "present": "Presentation",
+      "presentExit": "Leave presentation",
+      "presentHint": "Esc leaves the presentation",
+      "legend": "Live · last {{minutes}} minutes",
+      "globeLabel": "Globe with the attempts of the last {{minutes}} minutes, live",
+      "mapLabel": "World map with the attempts of the last {{minutes}} minutes, live",
+      "soundOn": "Play a sound per attempt",
+      "soundOff": "Turn the sound off"
+    },
+    "list": {
+      "attackers": "Attackers",
+      "banned": "Blocked",
+      "search": "Address or country code",
+      "sort": {
+        "label": "Sort",
+        "attempts": "Most attempts",
+        "last": "Last seen",
+        "first": "First seen",
+        "hosts": "Most hosts"
+      },
+      "onlyBanned": "Blocked only",
+      "columns": {
+        "address": "Address",
+        "attempts": "Attempts",
+        "kinds": "What",
+        "tried": "Tried",
+        "hosts": "Hosts",
+        "seen": "Seen",
+        "status": "Status",
+        "host": "Host",
+        "method": "How",
+        "since": "Blocked",
+        "check": "Check",
+        "network": "Network",
+        "addresses": "Addresses",
+        "countries": "Countries",
+        "busiest": "Busiest addresses",
+        "country": "Country",
+        "last": "Last",
+        "first": "First",
+        "ends": "Ends"
+      },
+      "firstSeen": "first {{time}}",
+      "moreHosts": "+{{count}}",
+      "bannedOn": "Blocked on {{count}} of {{total}}",
+      "range": "{{from}}–{{to}} of {{total}}",
+      "prev": "Previous",
+      "next": "Next",
+      "noMatch": "Nothing matches.",
+      "noBans": "Nothing is blocked.",
+      "loadFailed": "Could not load the list.",
+      "methods": {
+        "ufw": "ufw",
+        "ufw+docker": "ufw + Docker",
+        "iptables": "iptables",
+        "iptables+docker": "iptables + Docker",
+        "unknown": "unknown"
+      },
+      "check": {
+        "none": "Not checked yet",
+        "ok": "In place · checked {{time}}",
+        "restored": "Was missing, set again ({{method}}) · {{time}}",
+        "restoredBefore": "Last set again {{time}}",
+        "skipped": "Not checked: Termix connects from this address",
+        "failed": "Missing or not checkable · {{time}}"
+      },
+      "networks": "Networks",
+      "duration": "Block for",
+      "auto": "automatic",
+      "expiresIn": "lifts in {{time}}",
+      "noExpiry": "until lifted",
+      "span": {
+        "m": "{{n}} min",
+        "h": "{{n}} h",
+        "d": "{{n}} days"
+      },
+      "noNetworks": "No network with several attacking addresses in this time range.",
+      "banNetwork": "Block network",
+      "security": {
+        "label": "Security",
+        "fromSshd": "From sshd -T, {{time}}",
+        "fromConfig": "From sshd_config, {{time}}",
+        "allGood": "Nothing to improve found.",
+        "targeted": "Real accounts under attack",
+        "noTargeted": "No real account got wrong passwords in this time range.",
+        "targetedRow": "{{count}} wrong passwords from {{addresses}} addresses",
+        "loginCountries": "Logins came from",
+        "noLogins": "No login recorded yet.",
+        "fail2ban": {
+          "active": "fail2ban runs",
+          "inactive": "fail2ban installed, not running",
+          "none": "no fail2ban"
+        },
+        "levels": {
+          "high": "Serious",
+          "medium": "Worth fixing",
+          "low": "Hint"
+        },
+        "findings": {
+          "root-password": {
+            "title": "root can log in with a password",
+            "tip": "Set PermitRootLogin prohibit-password (keys only) or no in /etc/ssh/sshd_config."
+          },
+          "password-auth": {
+            "title": "Password logins are on",
+            "tip": "Use SSH keys and set PasswordAuthentication no. Every wrong password in the list is a guess at a real login."
+          },
+          "kbd-interactive": {
+            "title": "Keyboard-interactive logins are on",
+            "tip": "Together with UsePAM, SSH still asks for passwords this way. Set KbdInteractiveAuthentication no."
+          },
+          "empty-passwords": {
+            "title": "Empty passwords are allowed",
+            "tip": "Set PermitEmptyPasswords no right away."
+          },
+          "port-22": {
+            "title": "SSH listens on port 22",
+            "tip": "Another port does not stop a targeted attack, but it cuts most of the noise from scanners."
+          },
+          "max-auth-tries": {
+            "title": "{{value}} tries per connection",
+            "tip": "MaxAuthTries 3 makes every further guess cost a new connection."
+          },
+          "x11": {
+            "title": "X11 forwarding is on",
+            "tip": "Turn it off with X11Forwarding no unless you need it."
+          },
+          "no-blocker": {
+            "title": "Nothing blocks attackers automatically",
+            "tip": "Turn on Block automatically in the Doorman settings, or install fail2ban."
+          },
+          "unknown": {
+            "title": "SSH settings not read yet",
+            "tip": "They are read with the next reading of the host."
+          }
+        },
+        "access": "Who may get in",
+        "keys_one": "{{user}}: {{count}} key",
+        "keys_other": "{{user}}: {{count}} keys",
+        "noKeys": "No SSH keys found.",
+        "sudo": "sudo",
+        "uid0": "Root accounts: {{users}}",
+        "ownKeysOnly": "Without root only the keys of Termix's own user can be read.",
+        "changes": "Changes",
+        "noChanges": "Nothing changed since Doorman started watching.",
+        "change": {
+          "user-added": "New account {{user}}",
+          "user-removed": "Account {{user}} removed",
+          "key-added": "New key for {{user}} {{detail}}",
+          "key-removed": "Key of {{user}} removed {{detail}}",
+          "sudo-added": "{{user}} added to {{detail}}",
+          "sudo-removed": "{{user}} removed from {{detail}}",
+          "uid0-added": "{{user}} got user id 0 (root)",
+          "sudoers-changed": "sudo rules changed"
+        },
+        "crowdsec": {
+          "active": "CrowdSec active",
+          "inactive": "CrowdSec installed, not running",
+          "none": ""
+        },
+        "checkNow": "Check now",
+        "checking": "Checking…",
+        "checkNowTip": "Reads the hosts in view now, so the check, the ports, the updates, the accounts and the changes are fresh."
+      },
+      "campaigns": {
+        "label": "Campaigns",
+        "none": "No group of addresses tried the same things in this time range.",
+        "summary": "{{addresses}} addresses · {{count}} attempts · since {{first}}, last {{last}}",
+        "banAll": "Block all ({{count}})",
+        "groups": {
+          "ssh": "SSH logins",
+          "web": "Web paths",
+          "mail": "Mail logins",
+          "app": "Web app logins",
+          "firewall": "Ports",
+          "custom": "Own sources",
+          "honeypot": "Honeypot logins"
+        }
+      },
+      "export": {
+        "label": "Export",
+        "csv": "Attackers as CSV",
+        "addresses": "Attacking addresses as a list",
+        "blocks": "Blocks as a list",
+        "copyHint": "This Termix cannot save files from plugins yet. Copy the text and save it yourself.",
+        "copy": "Copy",
+        "failed": "The export could not be made."
+      }
+    },
+    "durations": {
+      "forever": "until lifted",
+      "1h": "1 hour",
+      "24h": "24 hours",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "banLasts": "The block lasts {{duration}}.",
+    "heatmap": {
+      "cell": "{{day}} {{hour}}:00: {{count}} attempts"
+    },
+    "lapse": {
+      "button": "Time lapse",
+      "title": "Play the time range on the globe",
+      "legend": "Time lapse",
+      "play": "Play",
+      "pause": "Pause",
+      "position": "Time",
+      "close": "Close the time lapse",
+      "failed": "Could not load the time lapse: {{error}}",
+      "loop": "Play in a loop"
+    },
+    "banManyTitle": "Block {{count}} addresses on {{host}}?",
+    "banManyDone": "{{done}} blocks set, {{failed}} failed",
+    "notWatched": "Doorman does not watch this host. Turn it on in the setup.",
+    "afterFailures_one": "after {{count}} failed attempt",
+    "afterFailures_other": "after {{count}} failed attempts",
+    "afterFailuresTip": "This address failed to log in this often in the 24 hours before. If that was not someone mistyping their own password, the password was guessed."
+  },
+  "setup": {
+    "step": {
+      "title": "Doorman",
+      "description": "Pick the servers Doorman should watch. What you set here applies to all of them at once; single hosts can be changed later in the host editor."
+    },
+    "title": "Set up Doorman",
+    "description": "Pick the servers to watch and what to read on them. This applies to all picked hosts at once.",
+    "open": "Set up",
+    "hosts": {
+      "title": "Hosts to watch",
+      "all": "All",
+      "none": "None",
+      "count": "{{count}} of {{total}}",
+      "watched": "watched"
+    },
+    "options": {
+      "title": "What to read",
+      "hint": "For every host you pick. Single hosts can differ later in the host editor.",
+      "sudo": "Read logs as root where the login user may use sudo without a password. Without it some logs stay closed."
+    },
+    "global": {
+      "title": "For the whole install",
+      "hint": "Only admins see these.",
+      "addMe": "Never block my address ({{ip}})",
+      "spikeHint": "0 turns alerts off.",
+      "autoBlock": "Blocks an address after 20 attempts within an hour, for 24 hours. The rule can be changed in the plugin settings."
+    },
+    "save": "Save and read the logs",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "saved_zero": "Doorman watches no host now.",
+    "saved_one": "Doorman watches {{count}} host now.",
+    "saved_other": "Doorman watches {{count}} hosts now.",
+    "failed": "Could not save the setup: {{error}}",
+    "loadFailed": "Could not load the setup.",
+    "noHosts": "You have no hosts yet. Add an SSH host first, then set up Doorman in its tab."
+  },
+  "permissions": {
+    "view": {
+      "title": "View Doorman",
+      "description": "See the globe and the attempts on the watched hosts you can see."
+    },
+    "ban": {
+      "title": "Block addresses",
+      "description": "Block and unblock addresses on watched hosts you can edit."
+    },
+    "setup": {
+      "title": "Set up Doorman",
+      "description": "Change the install-wide settings: addresses that are never blocked, the alert threshold and how long attempts are kept."
+    }
+  },
+  "settings": {
+    "admin": {
+      "retentionDays": {
+        "label": "Keep attempts for (days)",
+        "description": "Older attempts are deleted every hour."
+      },
+      "spikeThreshold": {
+        "label": "Alert above attempts per hour",
+        "description": "Sends an alert when a host gets this many failed logins (SSH, mail and web apps) in one hour, at most every 6 hours per host. Scans and firewall drops don't count. 0 turns alerts off."
+      },
+      "allowlist": {
+        "label": "Never block",
+        "description": "Addresses and networks that can't be blocked, one per line, like your office or VPN.",
+        "placeholder": "203.0.113.7\n198.51.100.0/24"
+      },
+      "defaultCountry": {
+        "label": "Country of hosts without a public address",
+        "description": "Two letter country code for hosts at home or behind NAT, like DE. A host's own setting wins."
+      },
+      "autoBlock": {
+        "label": "Block automatically",
+        "description": "Blocks an address on a host once it crosses the rule below. Never blocks anything on Never block, Termix's own address or the host's."
+      },
+      "autoBlockThreshold": {
+        "label": "Attempts before an automatic block",
+        "description": "Failed attempts of one address on one host within the time below."
+      },
+      "autoBlockWindowMinutes": {
+        "label": "Within minutes",
+        "description": "The time the attempts above are counted in."
+      },
+      "autoBlockRoot": {
+        "label": "Block root logins at once",
+        "description": "Blocks an address the first time it tries to log in as root, without waiting for the count. Leave off if anyone logs in as root with a password."
+      },
+      "autoBlockHours": {
+        "label": "Automatic blocks last hours",
+        "description": "After this many hours an automatic block lifts itself. 0 keeps it until someone lifts it."
+      },
+      "alertNewLoginCountry": {
+        "label": "Alert on a login from a new country",
+        "description": "Sends a warning when someone logs in to a watched host from a country no login came from before."
+      },
+      "alertRealUsers": {
+        "label": "Alert when real accounts are attacked",
+        "description": "Sends a warning when an address keeps trying the password of an account that exists on the host."
+      },
+      "weeklyReport": {
+        "label": "Weekly report",
+        "description": "Every Monday morning, a notification with last week's attempts, top countries and blocks for each person with watched hosts."
+      },
+      "alertLoginAfterFailures": {
+        "label": "Alert on a login after failed attempts",
+        "description": "Sends an urgent warning when an address logs in after failing to log in five or more times in the 24 hours before: a guessed password, unless someone mistyped their own."
+      },
+      "alertChanges": {
+        "label": "Alert on changes to who may get in",
+        "description": "Sends a warning when a new account, a new SSH key, a new sudo member, a second root account or changed sudo rules show up on a host. Keys of other accounts and the sudo rules need root or sudo."
+      },
+      "milestones": {
+        "label": "Milestones",
+        "description": "Sends a note when the attempts counted on your hosts pass a round number, like 100,000."
+      },
+      "alertTargeted": {
+        "label": "Alert on targeted attacks",
+        "description": "Sends a warning when one address tries more than one service of a host within a day (SSH and the web server, mail and a web app). Known scanners and the allow list are left out."
+      },
+      "alertPorts": {
+        "label": "Alert on newly open risky ports",
+        "description": "Sends a warning when a database, cache, remote desktop or admin port starts to answer the internet, or Docker publishes a port past ufw or firewalld."
+      },
+      "scannerList": {
+        "label": "More scanners",
+        "description": "Networks of scanners to treat like Censys and Shadowserver, one per line: an AS number (AS12345) or a network, with a name after it if you like. Doorman knows the big ones with their own networks already.",
+        "placeholder": "AS12345 Some scanner\n192.0.2.0/24 Stretchoid"
+      }
+    },
+    "host": {
+      "enable": {
+        "label": "Watch this host",
+        "description": "Reads failed logins and scans from this host's logs every few minutes and shows them in Doorman. What to read is found on the host by itself."
+      },
+      "useSudo": {
+        "label": "Use sudo",
+        "description": "Read logs as root when the login user can use sudo without a password. Blocking always needs root."
+      },
+      "intervalMinutes": {
+        "label": "Read every (minutes)",
+        "description": "How often the logs are read."
+      },
+      "readWeb": {
+        "label": "Read web server logs",
+        "description": "Counts requests that got a 4xx answer, like scans for /wp-login.php or /.env, from nginx, Apache and Caddy log files and from Traefik, nginx, Caddy, Apache and OpenResty containers. The server or proxy must write an access log."
+      },
+      "readMail": {
+        "label": "Read mail server logs",
+        "description": "Counts failed logins on Postfix, Dovecot and Exim, installed on the host or in a Docker container."
+      },
+      "readApps": {
+        "label": "Read web app logs",
+        "description": "Counts failed logins on Vaultwarden, Gitea, Forgejo, Home Assistant, Jellyfin and Nextcloud (in Docker or as systemd services) and on Proxmox VE."
+      },
+      "readFirewall": {
+        "label": "Read firewall drops",
+        "description": "Counts packets ufw, firewalld or iptables dropped and logged, by port. Only works when the firewall logs, like ufw with logging on."
+      },
+      "customSources": {
+        "label": "Your own sources",
+        "description": "One per line: name | source | pattern. The source is docker:<container>, file:<path> or journal:<unit>. The pattern is a regular expression with a group (?<ip>...) and optionally (?<user>...).",
+        "placeholder": "MyApp | docker:myapp | login failed for (?<user>\\S+) from (?<ip>[0-9a-fA-F:.]+)"
+      },
+      "country": {
+        "label": "Country of this host",
+        "description": "Two letter country code, like DE. Leave empty to look it up from the host's public address.",
+        "placeholder": "DE"
+      }
+    }
+  },
+  "operations": {
+    "attempts": {
+      "title": "Attempts in 24 hours"
+    },
+    "collect": {
+      "title": "Read attack logs now"
+    },
+    "ban": {
+      "title": "Block an address",
+      "ip": "IP address",
+      "duration": "How long (forever, 1h, 24h, 7d or 30d)"
+    },
+    "unban": {
+      "title": "Unblock an address"
+    },
+    "blockCountries": {
+      "title": "Block countries",
+      "mode": "block or allow",
+      "countries": "Country codes, comma separated",
+      "port": "SSH port (for allow)",
+      "keep": "Addresses to keep allowed, comma separated",
+      "install": "Install nftables when missing (yes or no)"
+    },
+    "unblockCountries": {
+      "title": "Remove the country rule"
+    },
+    "unbanExternal": {
+      "title": "Lift a fail2ban or CrowdSec ban",
+      "via": "fail2ban or crowdsec",
+      "jail": "fail2ban jail"
+    }
+  },
+  "dashboard": {
+    "title": "Doorman",
+    "failed": "Could not load the attacks.",
+    "noHosts": "No host is watched yet.",
+    "setUp": "Set up",
+    "attempts": "Attempts",
+    "addresses": "Addresses",
+    "blocked": "Blocked",
+    "quiet": "No attacks in the last 24 hours.",
+    "open": "Open the globe",
+    "lastDay": "Last 24 hours"
+  },
+  "badge": {
+    "title": "Doorman",
+    "day_one": "{{n}} attempt in 24 h",
+    "day_other": "{{n}} attempts in 24 h",
+    "hour_one": "{{n}} in the last hour",
+    "hour_other": "{{n}} in the last hour",
+    "bans_one": "{{n}} block",
+    "bans_other": "{{n}} blocks",
+    "spike": "Far more than usual right now"
+  },
+  "menu": {
+    "showAttacks": "Show attacks"
+  },
+  "external": {
+    "title": "fail2ban and CrowdSec",
+    "by": "Banned by",
+    "ends": "Ends",
+    "managed": "Managed by the tool",
+    "none": "Nothing banned right now.",
+    "needsRoot": "Reading the bans needs root or sudo on {{hosts}}.",
+    "liftTitle": "Lift the ban on {{ip}} on {{host}}?",
+    "liftText": {
+      "fail2ban": "fail2ban lets the address in again. It bans it again when it keeps trying.",
+      "crowdsec": "CrowdSec deletes its decisions for the address. It bans it again when it keeps trying."
+    },
+    "lifted": "Ban on {{ip}} lifted",
+    "liftFailed": "The ban could not be lifted"
+  },
+  "geo": {
+    "label": "Countries",
+    "intro": "Block whole countries on a host, or let only some countries reach SSH. The networks come from the table in the plugin. Doorman uses nftables, which most current Linux systems have, or else ipset; if a host has neither, it installs nftables when you apply, after asking. Local networks, the address Termix connects from, your address, the host's own addresses and the allow list always stay allowed. After a restart the rule is set again by itself.",
+    "none": "No country rule.",
+    "setUp": "Set up",
+    "change": "Change",
+    "remove": "Remove",
+    "removeTitle": "Remove the country rule on {{host}}?",
+    "removeText": "Every country can reach the host again, as far as the other firewall rules let it.",
+    "removed": "Country rule on {{host}} removed",
+    "blocking": "Blocking {{countries}} on every port",
+    "allowing": "Only {{countries}} may reach SSH (port {{port}})",
+    "ruleInfo": "{{v4}} IPv4 and {{v6}} IPv6 networks · {{method}} · set {{time}}",
+    "check": {
+      "ok": "In place · checked {{time}}",
+      "restored": "Was gone and set again · {{time}}",
+      "failed": "Could not be checked · {{time}}"
+    },
+    "modes": {
+      "block": "Block countries",
+      "allow": "Only these countries on SSH"
+    },
+    "modeText": {
+      "block": "Every packet from the countries you pick is dropped, on every port, Docker ports included.",
+      "allow": "Only the countries you pick reach the SSH port. Everything else on the host stays as it is."
+    },
+    "port": "SSH port",
+    "pickSome": "Pick one or more countries below.",
+    "top": "Most attacks:",
+    "search": "Find a country",
+    "preview": "{{v4}} IPv4 and {{v6}} IPv6 networks",
+    "termixOutside": "Termix connects to this host from {{country}}. It stays allowed anyway.",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "cancel": "Cancel",
+    "confirmBlock": "Block countries on {{host}}?",
+    "confirmBlockText": "Every packet from {{countries}} will be dropped on every port.",
+    "confirmAllow": "Only allow some countries on SSH of {{host}}?",
+    "confirmAllowText": "Only {{countries}} will reach port {{port}}; everyone else is dropped there.",
+    "keepText": "Local networks, the address Termix connects from, your address, the host's own addresses and the allow list stay allowed.",
+    "applied": "Country rule set on {{host}}",
+    "failed": "The country rule could not be set",
+    "notReady": "Read this host's logs once first, so Doorman knows where Termix connects from.",
+    "willInstall": "This host has neither nftables nor ipset. When you apply, Doorman installs nftables first ({{pm}}).",
+    "cantInstall": "This host has neither nftables nor ipset, and no package manager Doorman knows. Install nftables, then read the logs again.",
+    "installText": "nftables is missing on this host and will be installed first ({{pm}})."
+  },
+  "ip": {
+    "open": "Show everything about this address",
+    "attempts": "Attempts",
+    "firstSeen": "First seen",
+    "lastSeen": "Last seen",
+    "hosts": "Hosts",
+    "noHosts": "Not seen on the hosts you can see.",
+    "logins_one": "{{count}} login!",
+    "logins_other": "{{count}} logins!",
+    "tried": "What it tried",
+    "recent": "Last attempts",
+    "note": "Note",
+    "noNote": "No note.",
+    "notePlaceholder": "What you know about this address",
+    "saveNote": "Save",
+    "noteSaved": "Note saved",
+    "noteFailed": "The note could not be saved",
+    "noteBy": "Changed {{time}}",
+    "tags": {
+      "pentest": "Pentest",
+      "customer": "Customer",
+      "known": "Known",
+      "dangerous": "Dangerous"
+    },
+    "allow": "Add to allow list",
+    "allowed": "{{ip}} is on the allow list now",
+    "allowFailed": "The allow list could not be changed",
+    "onAllowlist": "On the allow list",
+    "private": "Private address",
+    "failed": "This address could not be loaded.",
+    "services": "Tried: {{list}}",
+    "commands": "Typed in the honeypot",
+    "lookup": "Look up:"
+  },
+  "mute": {
+    "title": "Quiet times",
+    "activeTitle": "Warnings are off until {{time}}",
+    "description": "Turns warnings off for a while, for maintenance or a pentest. Readings, blocks and the lists go on as usual.",
+    "none": "No quiet time right now.",
+    "until": "until {{time}}",
+    "end": "End",
+    "reason": "Why (optional), like “Pentest by Acme”",
+    "start": "Turn warnings off",
+    "durations": {
+      "1h": "1 hour",
+      "4h": "4 hours",
+      "24h": "1 day",
+      "7d": "7 days"
+    },
+    "done": "Warnings are off",
+    "failed": "That did not work",
+    "noRight": "Only people who may block addresses can set quiet times."
+  },
+  "records": {
+    "title": "Records",
+    "since": "since {{date}}",
+    "next": "Next milestone: {{n}}",
+    "bestDay": "Busiest day",
+    "attackerOfDay": "Attacker of the day",
+    "time": {
+      "s": "{{n}} s",
+      "m": "{{n}} min",
+      "hm": "{{h}} h {{m}} min",
+      "dh": "{{d}} d {{h}} h"
+    },
+    "trap": {
+      "title": "Tarpit",
+      "wasted": "bots wasted",
+      "visits": "Bots caught",
+      "longest": "Stuck longest"
+    }
+  },
+  "sort": {
+    "asc": "Sort by {{column}}, ascending",
+    "desc": "Sort by {{column}}, descending"
+  },
+  "posture": {
+    "notRead": "Not read yet: shows up after the next reading.",
+    "ports": {
+      "title": "Open to the internet",
+      "cantRead": "The open ports could not be read: the host has neither ss nor /proc/net/tcp.",
+      "none": "Nothing listens on a public address. Everything that runs is only reachable from the host or the local network.",
+      "container": "container {{name}}",
+      "on": "on {{address}}",
+      "bypass": "Docker opens this port past {{firewall}}: it answers the internet even if {{firewall}} blocks it.",
+      "bypassTip": "Docker writes its own firewall rules ahead of ufw and firewalld. Publish such ports on 127.0.0.1 only (127.0.0.1:6379:6379) or filter them in the DOCKER-USER chain.",
+      "highTip": "Should not be reachable from the internet: bind it to 127.0.0.1 or close it in the firewall.",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "firewallOn": "Firewall: {{firewall}} is on",
+      "firewallOff": "No firewall is on (ufw, firewalld)",
+      "internal_one": "{{count}} port only reachable inside",
+      "internal_other": "{{count}} ports only reachable inside",
+      "dockerUser_one": "{{count}} rule in DOCKER-USER",
+      "dockerUser_other": "{{count}} rules in DOCKER-USER"
+    },
+    "sessions": {
+      "title": "Logged in right now",
+      "none": "Nobody is logged in with a terminal.",
+      "local": "on the host itself",
+      "since": "since {{time}}",
+      "termix": "Termix",
+      "unusual": "New country"
+    },
+    "updates": {
+      "title": "Updates",
+      "unknown": "Not checked yet. Asked every 6 hours, or now with Check now.",
+      "none": "Everything is up to date",
+      "waiting_one": "{{n}} update waiting",
+      "waiting_other": "{{n}} updates waiting",
+      "security_one": "{{n}} for security",
+      "security_other": "{{n}} for security",
+      "autoOn": "Security updates install by themselves",
+      "autoOff": "Updates don't install by themselves",
+      "reboot": "Waits for a restart",
+      "lists": "package lists from {{time}}",
+      "stale": "The package lists are over a week old, so newer updates may be missing: apt update, dnf makecache or the like brings them up to date.",
+      "checked": "Checked {{time}}, from the package lists on the host; nothing was downloaded"
+    }
+  },
+  "targeted": {
+    "label": "Targeted",
+    "intro": "Addresses that tried more than one service of your hosts, like SSH and the web server, or mail and a web app. Scanners that sweep the internet rarely do that, so these are more likely after you. Known scanners are left out.",
+    "none": "No address tried more than one service in this time range.",
+    "services": "Services",
+    "badge": "Targeted",
+    "badgeTip": "Tried more than one service: SSH, web, mail or web apps",
+    "groups": {
+      "ssh": "SSH",
+      "web": "Web",
+      "mail": "Mail",
+      "app": "Web apps",
+      "custom": "Own sources"
+    }
+  },
+  "honeypot": {
+    "label": "Honeypot",
+    "emptyTitle": "No honeypot found",
+    "emptyText": "A honeypot is a fake server that lets attackers in, to see what they try: the passwords they guess and the commands they type. Doorman reads Cowrie, the best known SSH and Telnet honeypot.",
+    "emptyWhere": "It finds Cowrie by itself: as a Docker container (an image with cowrie in its name) or by its JSON log on the host, under /home/cowrie/cowrie, /opt/cowrie, /srv/cowrie, /var/log/cowrie or /data/cowrie (T-Pot).",
+    "emptyTip": "Tip: put Cowrie on port 22 and move your real SSH to another port. Logins on the honeypot are never blocked automatically, so it keeps collecting.",
+    "attempts": "Login attempts",
+    "addresses": "Addresses",
+    "commandCount": "Commands typed",
+    "found": "Honeypot on {{hosts}}",
+    "users": "User names",
+    "passwords": "Passwords",
+    "pairs": "Pairs",
+    "commands": "Commands",
+    "nothing": "Nothing yet",
+    "noCommands": "No commands yet: nobody got in or typed anything.",
+    "recent": "Last commands",
+    "busiest": "Busiest addresses"
+  },
+  "noise": {
+    "scanner": "Scanner · {{name}}",
+    "scannerTip": "A known research or security scanner that sweeps the whole internet. It is not after you in particular.",
+    "hide": "Hide scanners",
+    "hidden": "Scanners hidden",
+    "toggleTip": "Leaves out known research and security scanners (Censys, Shadowserver and others), so what remains is aimed at you",
+    "share": "{{attempts}} attempts ({{percent}} %) came from {{addresses}} known scanners.",
+    "shareHidden": "{{attempts}} attempts ({{percent}} %) from {{addresses}} known scanners are hidden."
+  },
+  "look": {
+    "title": "Colors and arcs of the globe",
+    "button": "Look",
+    "themes": "Colors",
+    "theme": {
+      "termix": "Termix theme",
+      "matrix": "Matrix",
+      "amber": "Amber",
+      "arctic": "Arctic",
+      "inferno": "Inferno"
+    },
+    "arcs": "Arcs",
+    "arc": {
+      "comet": "Comet",
+      "laser": "Beam",
+      "dots": "Packets",
+      "spark": "Sparks"
+    }
+  },
+  "calendar": {
+    "title": "The year",
+    "label": "Attempts per day over the last year, {{n}} in all",
+    "total": "{{n}} attempts in the last 12 months",
+    "best": "busiest day {{day}} ({{n}})",
+    "since": "counted since {{day}}"
+  }
+}

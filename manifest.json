@@ -1,0 +1,514 @@
+{
+  "id": "doorman",
+  "name": "Doorman",
+  "version": "1.0.0",
+  "description": "Who knocks on your servers: failed logins, scans and honeypots on a live globe, open ports and updates per host, and one click blocking.",
+  "author": {
+    "name": "NurPanic",
+    "url": "https://github.com/panic-Patrick"
+  },
+  "license": "GPL-3.0-only",
+  "repository": "https://github.com/panic-Patrick/termix-plugin-doorman",
+  "docs": "https://github.com/panic-Patrick/termix-plugin-doorman/tree/main/docs",
+  "category": "Access & Security",
+  "icon": "DoorClosed",
+  "features": [
+    "A turning globe or a flat world map, with countries colored deeper the more attempts came from them and arcs to your servers",
+    "Live mode: every attempt about a second after the host logged it, with a ticker, a soft ping and a presentation view",
+    "A list of every attacker without a map: country, network operator, attempts, what it tried, which hosts and whether it is blocked",
+    "A page for every address with its history, a note and tags, look up links and the allow list one click away",
+    "Hide known scanners like Censys and Shadowserver, and see which addresses went after several of your services",
+    "Campaigns: groups of addresses that try the same user names or paths, blocked in one go, and busy networks blocked as a whole",
+    "A heat map, the busiest network operators, a time lapse in a loop, records, milestones and a year view",
+    "Your own look: Matrix, Amber, Arctic or Inferno colors, and arcs as comets, beams, packets or sparks",
+    "A dashboard card, a badge with the day's attempts on each watched host in the host list and Show attacks in its menu",
+    "Set up in one step right after installing, and works on any Linux server: finds what to read by itself, on the host and in Docker",
+    "SSH, web scans, mail and web app logins, firewall drops, endlessh tarpits, Cowrie honeypots and your own sources",
+    "An SSH hardening check per host with the ports open to the internet, Docker ports past the firewall, waiting updates and who is logged in",
+    "An urgent alert when someone logs in right after failing to, and alerts on new accounts, SSH keys, sudo members and root accounts",
+    "Alerts on targeted attacks, newly open risky ports, floods, attacked accounts and logins from new countries",
+    "Block an address or a network with one click, for a set time or for good, through ufw or iptables, Docker ports included",
+    "Countries: block whole countries, or let only some reach SSH, with nftables, nothing to install, Termix always allowed",
+    "Blocks and country rules are set again by themselves after a restart, and never hit Termix, you or the host",
+    "Automatic blocking of addresses that try too often or try root, and fail2ban and CrowdSec bans lifted with one click",
+    "Quiet times, a weekly report, and exports as CSV and as plain blocklists",
+    "IP to country, network operator and scanner lookups happen offline, nothing leaves your server"
+  ],
+  "env": [],
+  "engine": {
+    "termix": ">=26.11.2-0",
+    "api": "^2.0.0"
+  },
+  "capabilities": [
+    "hosts:read",
+    "ssh:connect",
+    "credentials:use",
+    "db:own",
+    "kv:own",
+    "files:own",
+    "network:serve",
+    "notify:send",
+    "users:impersonate",
+    "ui:surface",
+    "operations:provide"
+  ],
+  "sandbox": {
+    "schedules": [
+      {
+        "id": "collect",
+        "every": 60000
+      },
+      {
+        "id": "prune",
+        "every": 3600000
+      }
+    ],
+    "events": []
+  },
+  "contributes": {
+    "tabs": [
+      {
+        "id": "doorman",
+        "titleKey": "tab.title",
+        "icon": "DoorClosed",
+        "openFrom": ["rail", "palette"]
+      }
+    ],
+    "dashboardCards": [
+      {
+        "id": "overview",
+        "titleKey": "dashboard.title",
+        "icon": "DoorClosed"
+      }
+    ],
+    "permissions": [
+      {
+        "name": "view",
+        "titleKey": "permissions.view.title",
+        "descriptionKey": "permissions.view.description",
+        "defaultRoles": ["admin", "user"]
+      },
+      {
+        "name": "ban",
+        "titleKey": "permissions.ban.title",
+        "descriptionKey": "permissions.ban.description",
+        "defaultRoles": ["admin"]
+      },
+      {
+        "name": "setup",
+        "titleKey": "permissions.setup.title",
+        "descriptionKey": "permissions.setup.description",
+        "defaultRoles": ["admin"]
+      }
+    ],
+    "settings": {
+      "admin": [
+        {
+          "key": "retentionDays",
+          "type": "number",
+          "labelKey": "settings.admin.retentionDays.label",
+          "descriptionKey": "settings.admin.retentionDays.description",
+          "default": 30,
+          "min": 1,
+          "max": 365
+        },
+        {
+          "key": "spikeThreshold",
+          "type": "number",
+          "labelKey": "settings.admin.spikeThreshold.label",
+          "descriptionKey": "settings.admin.spikeThreshold.description",
+          "default": 1000,
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "key": "allowlist",
+          "type": "textarea",
+          "labelKey": "settings.admin.allowlist.label",
+          "descriptionKey": "settings.admin.allowlist.description",
+          "placeholderKey": "settings.admin.allowlist.placeholder",
+          "default": ""
+        },
+        {
+          "key": "scannerList",
+          "type": "textarea",
+          "labelKey": "settings.admin.scannerList.label",
+          "descriptionKey": "settings.admin.scannerList.description",
+          "placeholderKey": "settings.admin.scannerList.placeholder",
+          "default": ""
+        },
+        {
+          "key": "defaultCountry",
+          "type": "string",
+          "labelKey": "settings.admin.defaultCountry.label",
+          "descriptionKey": "settings.admin.defaultCountry.description",
+          "placeholderKey": "settings.admin.defaultCountry.placeholder",
+          "default": ""
+        },
+        {
+          "key": "autoBlock",
+          "type": "boolean",
+          "labelKey": "settings.admin.autoBlock.label",
+          "descriptionKey": "settings.admin.autoBlock.description",
+          "default": false
+        },
+        {
+          "key": "autoBlockThreshold",
+          "type": "number",
+          "labelKey": "settings.admin.autoBlockThreshold.label",
+          "descriptionKey": "settings.admin.autoBlockThreshold.description",
+          "default": 20,
+          "min": 1,
+          "max": 1000000
+        },
+        {
+          "key": "autoBlockWindowMinutes",
+          "type": "number",
+          "labelKey": "settings.admin.autoBlockWindowMinutes.label",
+          "descriptionKey": "settings.admin.autoBlockWindowMinutes.description",
+          "default": 60,
+          "min": 1,
+          "max": 1440
+        },
+        {
+          "key": "autoBlockRoot",
+          "type": "boolean",
+          "labelKey": "settings.admin.autoBlockRoot.label",
+          "descriptionKey": "settings.admin.autoBlockRoot.description",
+          "default": false
+        },
+        {
+          "key": "autoBlockHours",
+          "type": "number",
+          "labelKey": "settings.admin.autoBlockHours.label",
+          "descriptionKey": "settings.admin.autoBlockHours.description",
+          "default": 24,
+          "min": 0,
+          "max": 8760
+        },
+        {
+          "key": "alertNewLoginCountry",
+          "type": "boolean",
+          "labelKey": "settings.admin.alertNewLoginCountry.label",
+          "descriptionKey": "settings.admin.alertNewLoginCountry.description",
+          "default": true
+        },
+        {
+          "key": "alertRealUsers",
+          "type": "boolean",
+          "labelKey": "settings.admin.alertRealUsers.label",
+          "descriptionKey": "settings.admin.alertRealUsers.description",
+          "default": true
+        },
+        {
+          "key": "alertLoginAfterFailures",
+          "type": "boolean",
+          "labelKey": "settings.admin.alertLoginAfterFailures.label",
+          "descriptionKey": "settings.admin.alertLoginAfterFailures.description",
+          "default": true
+        },
+        {
+          "key": "alertChanges",
+          "type": "boolean",
+          "labelKey": "settings.admin.alertChanges.label",
+          "descriptionKey": "settings.admin.alertChanges.description",
+          "default": true
+        },
+        {
+          "key": "alertTargeted",
+          "type": "boolean",
+          "labelKey": "settings.admin.alertTargeted.label",
+          "descriptionKey": "settings.admin.alertTargeted.description",
+          "default": true
+        },
+        {
+          "key": "alertPorts",
+          "type": "boolean",
+          "labelKey": "settings.admin.alertPorts.label",
+          "descriptionKey": "settings.admin.alertPorts.description",
+          "default": true
+        },
+        {
+          "key": "weeklyReport",
+          "type": "boolean",
+          "labelKey": "settings.admin.weeklyReport.label",
+          "descriptionKey": "settings.admin.weeklyReport.description",
+          "default": true
+        },
+        {
+          "key": "milestones",
+          "type": "boolean",
+          "labelKey": "settings.admin.milestones.label",
+          "descriptionKey": "settings.admin.milestones.description",
+          "default": true
+        }
+      ],
+      "host": {
+        "enableKey": "enableDoorman",
+        "enableLabelKey": "settings.host.enable.label",
+        "enableDescriptionKey": "settings.host.enable.description",
+        "enableDefault": false,
+        "editorGroup": "ssh",
+        "fields": [
+          {
+            "key": "useSudo",
+            "type": "boolean",
+            "labelKey": "settings.host.useSudo.label",
+            "descriptionKey": "settings.host.useSudo.description",
+            "default": true,
+            "requires": "enableDoorman"
+          },
+          {
+            "key": "intervalMinutes",
+            "type": "number",
+            "labelKey": "settings.host.intervalMinutes.label",
+            "descriptionKey": "settings.host.intervalMinutes.description",
+            "default": 5,
+            "min": 1,
+            "max": 60,
+            "requires": "enableDoorman"
+          },
+          {
+            "key": "readWeb",
+            "type": "boolean",
+            "labelKey": "settings.host.readWeb.label",
+            "descriptionKey": "settings.host.readWeb.description",
+            "default": true,
+            "requires": "enableDoorman"
+          },
+          {
+            "key": "readMail",
+            "type": "boolean",
+            "labelKey": "settings.host.readMail.label",
+            "descriptionKey": "settings.host.readMail.description",
+            "default": true,
+            "requires": "enableDoorman"
+          },
+          {
+            "key": "readApps",
+            "type": "boolean",
+            "labelKey": "settings.host.readApps.label",
+            "descriptionKey": "settings.host.readApps.description",
+            "default": true,
+            "requires": "enableDoorman"
+          },
+          {
+            "key": "readFirewall",
+            "type": "boolean",
+            "labelKey": "settings.host.readFirewall.label",
+            "descriptionKey": "settings.host.readFirewall.description",
+            "default": true,
+            "requires": "enableDoorman"
+          },
+          {
+            "key": "customSources",
+            "type": "textarea",
+            "labelKey": "settings.host.customSources.label",
+            "descriptionKey": "settings.host.customSources.description",
+            "placeholderKey": "settings.host.customSources.placeholder",
+            "default": "",
+            "requires": "enableDoorman"
+          },
+          {
+            "key": "country",
+            "type": "string",
+            "labelKey": "settings.host.country.label",
+            "descriptionKey": "settings.host.country.description",
+            "placeholderKey": "settings.host.country.placeholder",
+            "default": "",
+            "requires": "enableDoorman"
+          }
+        ]
+      }
+    },
+    "operations": {
+      "actions": [
+        {
+          "id": "doorman.attempts",
+          "titleKey": "operations.attempts.title",
+          "scope": "host",
+          "risk": "read",
+          "permission": "view",
+          "hostAccess": "view",
+          "when": {
+            "settings": {
+              "enableDoorman": true
+            }
+          },
+          "surfaces": {
+            "palette": false
+          }
+        },
+        {
+          "id": "doorman.collect",
+          "titleKey": "operations.collect.title",
+          "icon": "RefreshCw",
+          "scope": "host",
+          "risk": "read",
+          "permission": "view",
+          "hostAccess": "connect",
+          "exclusive": true,
+          "when": {
+            "settings": {
+              "enableDoorman": true
+            }
+          }
+        },
+        {
+          "id": "doorman.ban-ip",
+          "titleKey": "operations.ban.title",
+          "icon": "ShieldBan",
+          "scope": "host",
+          "risk": "change",
+          "permission": "ban",
+          "hostAccess": "edit",
+          "dryRun": "describe",
+          "undo": "doorman.unban-ip",
+          "idempotent": true,
+          "inputs": [
+            {
+              "key": "ip",
+              "type": "string",
+              "labelKey": "operations.ban.ip",
+              "required": true,
+              "pattern": "^[0-9A-Fa-f:.]{2,45}(/[0-9]{1,3})?$"
+            },
+            {
+              "key": "duration",
+              "type": "string",
+              "labelKey": "operations.ban.duration",
+              "required": false,
+              "pattern": "^(forever|1h|24h|7d|30d)$"
+            }
+          ]
+        },
+        {
+          "id": "doorman.unban-ip",
+          "titleKey": "operations.unban.title",
+          "icon": "ShieldCheck",
+          "scope": "host",
+          "risk": "change",
+          "permission": "ban",
+          "hostAccess": "edit",
+          "dryRun": "describe",
+          "idempotent": true,
+          "inputs": [
+            {
+              "key": "ip",
+              "type": "string",
+              "labelKey": "operations.ban.ip",
+              "required": true,
+              "pattern": "^[0-9A-Fa-f:.]{2,45}(/[0-9]{1,3})?$"
+            }
+          ]
+        },
+        {
+          "id": "doorman.block-countries",
+          "titleKey": "operations.blockCountries.title",
+          "icon": "Earth",
+          "scope": "host",
+          "risk": "change",
+          "permission": "ban",
+          "hostAccess": "edit",
+          "dryRun": "describe",
+          "undo": "doorman.unblock-countries",
+          "idempotent": true,
+          "inputs": [
+            {
+              "key": "mode",
+              "type": "string",
+              "labelKey": "operations.blockCountries.mode",
+              "required": true,
+              "pattern": "^(block|allow)$"
+            },
+            {
+              "key": "countries",
+              "type": "string",
+              "labelKey": "operations.blockCountries.countries",
+              "required": true,
+              "pattern": "^[A-Za-z]{2}(,[A-Za-z]{2}){0,59}$"
+            },
+            {
+              "key": "port",
+              "type": "string",
+              "labelKey": "operations.blockCountries.port",
+              "required": false,
+              "pattern": "^[0-9]{1,5}$"
+            },
+            {
+              "key": "keep",
+              "type": "string",
+              "labelKey": "operations.blockCountries.keep",
+              "required": false,
+              "pattern": "^[0-9A-Fa-f:.,]{0,400}$"
+            },
+            {
+              "key": "install",
+              "type": "string",
+              "labelKey": "operations.blockCountries.install",
+              "required": false,
+              "pattern": "^(yes|no)$"
+            }
+          ]
+        },
+        {
+          "id": "doorman.unblock-countries",
+          "titleKey": "operations.unblockCountries.title",
+          "icon": "Earth",
+          "scope": "host",
+          "risk": "change",
+          "permission": "ban",
+          "hostAccess": "edit",
+          "dryRun": "describe",
+          "idempotent": true
+        },
+        {
+          "id": "doorman.unban-external",
+          "titleKey": "operations.unbanExternal.title",
+          "icon": "ShieldCheck",
+          "scope": "host",
+          "risk": "change",
+          "permission": "ban",
+          "hostAccess": "edit",
+          "dryRun": "describe",
+          "idempotent": true,
+          "inputs": [
+            {
+              "key": "ip",
+              "type": "string",
+              "labelKey": "operations.ban.ip",
+              "required": true,
+              "pattern": "^[0-9A-Fa-f:.]{2,45}(/[0-9]{1,3})?$"
+            },
+            {
+              "key": "via",
+              "type": "string",
+              "labelKey": "operations.unbanExternal.via",
+              "required": true,
+              "pattern": "^(fail2ban|crowdsec)$"
+            },
+            {
+              "key": "jail",
+              "type": "string",
+              "labelKey": "operations.unbanExternal.jail",
+              "required": false,
+              "pattern": "^[A-Za-z0-9_.-]{0,64}$"
+            }
+          ]
+        }
+      ],
+      "signals": [
+        {
+          "id": "doorman.attempts-24h",
+          "titleKey": "operations.attempts.title",
+          "read": "doorman.attempts",
+          "scope": "host",
+          "kind": "count",
+          "refreshSec": 300
+        }
+      ]
+    }
+  },
+  "locales": "locales",
+  "platforms": ["linux", "win32", "darwin"]
+}

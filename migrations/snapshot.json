@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "tables": {
+    "events": {
+      "columns": {
+        "id": {
+          "type": "id",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "hostId": {
+          "type": "refHost",
+          "notNull": true
+        },
+        "at": {
+          "type": "bigint",
+          "notNull": true
+        },
+        "ip": {
+          "type": "varchar",
+          "length": 45,
+          "notNull": true
+        },
+        "country": {
+          "type": "varchar",
+          "length": 2
+        },
+        "kind": {
+          "type": "varchar",
+          "length": 12,
+          "notNull": true
+        },
+        "detail": {
+          "type": "varchar",
+          "length": 160,
+          "notNull": true,
+          "defaultValue": ""
+        },
+        "source": {
+          "type": "varchar",
+          "length": 48,
+          "notNull": true,
+          "defaultValue": ""
+        },
+        "count": {
+          "type": "integer",
+          "notNull": true,
+          "defaultValue": 1
+        }
+      },
+      "indexes": [
+        {
+          "name": "idx_p_doorman_events_host_at",
+          "columns": [
+            "hostId",
+            "at"
+          ]
+        },
+        {
+          "name": "idx_p_doorman_events_at",
+          "columns": [
+            "at"
+          ]
+        }
+      ]
+    },
+    "bans": {
+      "columns": {
+        "id": {
+          "type": "id",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "hostId": {
+          "type": "refHost",
+          "notNull": true
+        },
+        "ip": {
+          "type": "varchar",
+          "length": 45,
+          "notNull": true
+        },
+        "country": {
+          "type": "varchar",
+          "length": 2
+        },
+        "method": {
+          "type": "varchar",
+          "length": 32,
+          "notNull": true
+        },
+        "createdBy": {
+          "type": "refUser",
+          "length": 255,
+          "notNull": true
+        },
+        "createdAt": {
+          "type": "bigint",
+          "notNull": true
+        },
+        "expiresAt": {
+          "type": "bigint"
+        },
+        "reason": {
+          "type": "varchar",
+          "length": 16
+        }
+      },
+      "indexes": [
+        {
+          "name": "idx_p_doorman_bans_host_ip",
+          "columns": [
+            "hostId",
+            "ip"
+          ]
+        }
+      ]
+    }
+  }
+}

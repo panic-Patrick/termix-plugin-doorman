@@ -1,0 +1,273 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Termix-SSH/Termix/main/scripts/authz/authz.schema.json",
+  "routes": {
+    "GET /plugin-api/doorman/summary": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/attackers": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "POST /plugin-api/doorman/collect": {
+      "access": "user",
+      "permission": "doorman.view",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}"
+      },
+      "allowed": "any",
+      "note": "An allowed caller needs a host with the plugin turned on that SSH can reach"
+    },
+    "POST /plugin-api/doorman/ban": {
+      "access": "user",
+      "permission": "doorman.ban",
+      "resource": {
+        "kind": "host",
+        "min": "edit",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "ip": "203.0.113.9"
+      },
+      "destructive": true
+    },
+    "POST /plugin-api/doorman/unban": {
+      "access": "user",
+      "permission": "doorman.ban",
+      "resource": {
+        "kind": "host",
+        "min": "edit",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "ip": "203.0.113.9"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/doorman/setup": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can edit; the install-wide settings only for doorman.setup"
+    },
+    "POST /plugin-api/doorman/setup": {
+      "access": "user",
+      "permission": "doorman.view",
+      "body": {
+        "hostIds": ["{{host}}"],
+        "options": {
+          "useSudo": true,
+          "intervalMinutes": 5,
+          "readWeb": true,
+          "readMail": true,
+          "readApps": true,
+          "readFirewall": true
+        }
+      },
+      "refuse400": "hostIds names a host of the owner's: a caller who can't edit it gets 400 Unknown host",
+      "allowed": "any",
+      "note": "Turns the plugin on for hosts the caller can edit and off for their other hosts; the install-wide settings need doorman.setup"
+    },
+    "WS /plugin-ws/doorman/live": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "waitMs": 1000,
+      "note": "Sends attempts only for watched hosts the caller can see; refuses callers without doorman.view with 1008"
+    },
+    "GET /plugin-api/doorman/networks": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/security": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/campaigns": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/timelapse": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/badges": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/export/attackers.csv": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/export/blocklist.txt": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/mutes": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Quiet times on all hosts, or on hosts the caller can see"
+    },
+    "POST /plugin-api/doorman/mutes": {
+      "access": "user",
+      "permission": "doorman.ban",
+      "resource": {
+        "kind": "host",
+        "min": "edit",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "duration": "1h",
+        "reason": "Maintenance"
+      }
+    },
+    "POST /plugin-api/doorman/mutes/end": {
+      "access": "user",
+      "permission": "doorman.ban",
+      "body": {
+        "id": "missing"
+      },
+      "allowed": "any",
+      "note": "Only quiet times on all hosts or on hosts the caller can see; others answer 404"
+    },
+    "GET /plugin-api/doorman/external": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "POST /plugin-api/doorman/unban-external": {
+      "access": "user",
+      "permission": "doorman.ban",
+      "resource": {
+        "kind": "host",
+        "min": "edit",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "ip": "203.0.113.9",
+        "via": "fail2ban",
+        "jail": "sshd"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/doorman/ip": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on",
+      "query": {
+        "ip": "203.0.113.9"
+      }
+    },
+    "POST /plugin-api/doorman/note": {
+      "access": "user",
+      "permission": "doorman.ban",
+      "body": {
+        "ip": "203.0.113.9",
+        "text": "test",
+        "tags": ["known"]
+      }
+    },
+    "POST /plugin-api/doorman/allowlist": {
+      "access": "user",
+      "permission": "doorman.setup",
+      "body": {
+        "ip": "203.0.113.9"
+      }
+    },
+    "GET /plugin-api/doorman/records": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/geo": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/geo/preview": {
+      "access": "user",
+      "permission": "doorman.view",
+      "query": {
+        "countries": "DE"
+      }
+    },
+    "POST /plugin-api/doorman/geo": {
+      "access": "user",
+      "permission": "doorman.ban",
+      "resource": {
+        "kind": "host",
+        "min": "edit",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "mode": "block",
+        "countries": ["XX"]
+      },
+      "destructive": true
+    },
+    "POST /plugin-api/doorman/geo/remove": {
+      "access": "user",
+      "permission": "doorman.ban",
+      "resource": {
+        "kind": "host",
+        "min": "edit",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/doorman/targeted": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/honeypot": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    },
+    "GET /plugin-api/doorman/calendar": {
+      "access": "user",
+      "permission": "doorman.view",
+      "filtered": true,
+      "note": "Only hosts the caller can see that have the plugin turned on"
+    }
+  }
+}
